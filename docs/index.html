@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>orca-plugin-mcp — MCP server for OrcaSlicer plugins | Agentic 3D printing</title>
+  <meta name="description" content="MCP server for OrcaSlicer 2.5+ plugins: let AI agents list, install, validate, enable, disable and scaffold 3D-printing plugins. Zero dependencies, Node.js.">
+  <meta name="keywords" content="MCP server 3D printing, OrcaSlicer MCP, agentic 3D printing, AI agent 3D printer, OrcaSlicer plugins, plugin manager MCP, Model Context Protocol, 3D printing automation, G-code, STL, 3MF, FlashForge AD5X, Claude MCP, ChatGPT MCP, Cursor MCP, OpenCode">
+  <meta name="author" content="ildargiv">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://ildargiv.github.io/orca-plugin-mcp/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="orca-plugin-mcp">
+  <meta property="og:title" content="orca-plugin-mcp — Agentic 3D printing via MCP">
+  <meta property="og:description" content="Give AI agents control of the OrcaSlicer 2.5+ plugin system: list, install, validate, enable and scaffold plugins. Zero dependencies.">
+  <meta property="og:url" content="https://ildargiv.github.io/orca-plugin-mcp/">
+  <meta property="og:image" content="https://ildargiv.github.io/orca-plugin-mcp/assets/supports-3d.png">
+  <meta property="og:image:alt" content="Isometric view of tree supports sliced for a FlashForge AD5X">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="orca-plugin-mcp — Agentic 3D printing via MCP">
+  <meta name="twitter:description" content="An MCP server that lets AI agents manage OrcaSlicer plugins: install, validate, enable, scaffold.">
+  <meta name="twitter:image" content="https://ildargiv.github.io/orca-plugin-mcp/assets/supports-3d.png">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1117'/%3E%3Cpath d='M16 6l8 4.6v9.2L16 24.4l-8-4.6v-9.2L16 6z' fill='none' stroke='%2322d3ee' stroke-width='2'/%3E%3Cpath d='M16 6v9.2m8-4.6l-8 4.6m-8-4.6l8 4.6m0 0v9.2' stroke='%23f59e0b' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "orca-plugin-mcp",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Windows, macOS, Linux",
+        "description": "MCP server for OrcaSlicer 2.5+ plugins: list, inspect, install, enable/disable, uninstall, validate, scaffold and search plugins from any AI agent.",
+        "url": "https://ildargiv.github.io/orca-plugin-mcp/",
+        "codeRepository": "https://github.com/ildargiv/orca-plugin-mcp",
+        "programmingLanguage": "JavaScript",
+        "runtimePlatform": "Node.js 18+",
+        "license": "https://opensource.org/licenses/MIT",
+        "author": { "@type": "Person", "name": "ildargiv" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "keywords": "MCP server, 3D printing, OrcaSlicer, AI agent, plugin manager, Model Context Protocol"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is orca-plugin-mcp?",
+            "acceptedAnswer": { "@type": "Answer", "text": "An MCP server that lets AI agents manage OrcaSlicer 2.5+ plugins: list, inspect, install, enable/disable, uninstall, validate, scaffold and search." }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it slice 3D models?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. It manages plugins. Slicing stays in OrcaSlicer (GUI or CLI)." }
+          },
+          {
+            "@type": "Question",
+            "name": "Which AI agents can use it?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Any MCP client: OpenCode, Claude Desktop/Code, Cursor, Cline, Windsurf, ChatGPT/Codex through an MCP bridge, and custom agents." }
+          },
+          {
+            "@type": "Question",
+            "name": "Which printers does it support?",
+            "acceptedAnswer": { "@type": "Answer", "text": "It is printer-agnostic. It was tested live with a FlashForge AD5X, and any OrcaSlicer-supported printer works the same." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is it free?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes, it is MIT licensed and has zero npm dependencies." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="orca-plugin-mcp home">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 5l9 5.2v10.4L16 26l-9-5.4V10.2L16 5z" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M16 5v10.6m9-5.4l-9 5.4m-9-5.4l9 5.4m0 0V26" fill="none" stroke="#f59e0b" stroke-width="2"/>
+        </svg>
+        <span>orca-plugin-mcp</span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#tools">Tools</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#quickstart">Quick start</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-gh" href="https://github.com/ildargiv/orca-plugin-mcp" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="nav">☰</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span> MCP server · OrcaSlicer 2.5+ · 3D printing</p>
+          <h1>Agentic 3D printing,<br><span class="grad">powered by MCP.</span></h1>
+          <p class="lead">
+            <strong>orca-plugin-mcp</strong> gives AI agents control of the OrcaSlicer plugin system:
+            list, inspect, install, enable, disable, validate and scaffold plugins from
+            Claude, ChatGPT/Codex, Cursor, OpenCode, Cline or any MCP-capable agent.
+          </p>
+          <div class="install">
+            <code id="installCmd">npx orca-plugin-mcp</code>
+            <button class="copy" id="copyBtn" aria-label="Copy install command">Copy</button>
+          </div>
+          <p class="install-note">Node.js 18+ · zero dependencies · Windows, macOS, Linux</p>
+          <div class="cta">
+            <a class="btn primary" href="https://github.com/ildargiv/orca-plugin-mcp" target="_blank" rel="noopener">View on GitHub</a>
+            <a class="btn ghost" href="https://github.com/ildargiv/orca-plugin-mcp#readme" target="_blank" rel="noopener">Read the docs</a>
+          </div>
+          <ul class="hero-badges" aria-label="Project facts">
+            <li>11 MCP tools</li>
+            <li>0 dependencies</li>
+            <li>24 tests</li>
+            <li>MIT</li>
+          </ul>
+        </div>
+        <div class="hero-visual">
+          <div class="terminal">
+            <div class="terminal-bar">
+              <span class="tdot red"></span><span class="tdot yellow"></span><span class="tdot green"></span>
+              <span class="terminal-title">orca-plugin-mcp · orca_plugins_list</span>
+            </div>
+            <pre><code><span class="muted">$</span> node server.mjs
+<span class="muted">orca-plugin-mcp 0.1.0 ready</span>
+
+<span class="muted">›</span> orca_plugins_list
+<span class="key">{</span>
+  <span class="key">"count"</span>: <span class="num">2</span>,
+  <span class="key">"plugins"</span>: <span class="key">[</span>
+    <span class="key">{</span>
+      <span class="key">"name"</span>: <span class="str">"MakerWorld Importer"</span>,
+      <span class="key">"version"</span>: <span class="str">"1.2.0"</span>,
+      <span class="key">"enabled"</span>: <span class="bool">true</span>,
+      <span class="key">"capabilities"</span>: <span class="key">[</span><span class="str">"Import models"</span><span class="key">]</span>
+    <span class="key">}</span>,
+    <span class="key">{</span>
+      <span class="key">"name"</span>: <span class="str">"G-code Tools"</span>,
+      <span class="key">"version"</span>: <span class="str">"0.4.2"</span>,
+      <span class="key">"enabled"</span>: <span class="bool">false</span>
+    <span class="key">}</span>
+  <span class="key">]</span>
+<span class="key">}</span></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <p class="section-eyebrow">Features</p>
+        <h2>Everything an agent needs to work with plugins</h2>
+        <p class="section-lead">The whole plugin lifecycle is exposed as typed MCP tools, so an agent can act instead of guessing.</p>
+        <div class="grid cards">
+          <article class="card">
+            <h3>Full plugin lifecycle</h3>
+            <p>List, inspect, install, enable, disable and uninstall OrcaSlicer plugins without touching the GUI.</p>
+          </article>
+          <article class="card">
+            <h3>Capability-aware</h3>
+            <p>Understands script, pages, slicing-pipeline, printer-connection, resource-texture and resource-printer-asset capabilities.</p>
+          </article>
+          <article class="card">
+            <h3>Real validation</h3>
+            <p>PEP 723 metadata, <code>@orca.plugin</code> structure and AST analysis through OrcaSlicer's own bundled Python.</p>
+          </article>
+          <article class="card">
+            <h3>Wheel support</h3>
+            <p>Reads <code>.whl</code> metadata with a dependency-free ZIP parser: METADATA, WHEEL, RECORD and import name.</p>
+          </article>
+          <article class="card">
+            <h3>Cloud catalog</h3>
+            <p>Searches the same Orca Cloud plugin hub endpoint as OrcaSlicer, with tags, OS, types and paging.</p>
+          </article>
+          <article class="card">
+            <h3>Local memory</h3>
+            <p>Facts, defaults and an event log persist across agent sessions in plain JSON. Opt out any time.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="tools">
+      <div class="wrap">
+        <p class="section-eyebrow">Tools</p>
+        <h2>Eleven tools, one plugin system</h2>
+        <p class="section-lead">Every tool has a typed JSON schema, so agents can chain them safely.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>orca_paths</code></td><td>Data directory, plugin roots, installations, memory status and overrides.</td></tr>
+              <tr><td><code>orca_plugin_types</code></td><td>Capability catalog with docs links and installed providers.</td></tr>
+              <tr><td><code>orca_plugins_list</code></td><td>Installed plugins with version, author, enabled state and capability flags.</td></tr>
+              <tr><td><code>orca_plugins_info</code></td><td>Manifest, install state, permissions and static capability discovery.</td></tr>
+              <tr><td><code>orca_plugins_install</code></td><td>Install a <code>.py</code> or <code>.whl</code> package and write its sidecar.</td></tr>
+              <tr><td><code>orca_plugins_enable</code></td><td>Enable or disable a plugin or a single capability.</td></tr>
+              <tr><td><code>orca_plugins_uninstall</code></td><td>Delete an installed plugin (guarded by <code>confirm: true</code>).</td></tr>
+              <tr><td><code>orca_plugins_validate</code></td><td>Inspect a file before installing: metadata, structure, syntax.</td></tr>
+              <tr><td><code>orca_plugins_scaffold</code></td><td>Generate and validate a new plugin skeleton.</td></tr>
+              <tr><td><code>orca_plugins_search</code></td><td>Search the Orca Cloud plugin hub.</td></tr>
+              <tr><td><code>orca_memory</code></td><td>Local memory: status, get, set, learn, search, forget, export, import.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="screenshots">
+      <div class="wrap">
+        <p class="section-eyebrow">Screenshots</p>
+        <h2>Real output, real OrcaSlicer</h2>
+        <p class="section-lead">No mockups: tool output from a real run, a live plugin discovery log, and tree supports sliced for a FlashForge AD5X.</p>
+        <div class="gallery">
+          <figure>
+            <img src="assets/mcp-paths.png" alt="orca_paths MCP tool output showing OrcaSlicer data directory and installation" loading="lazy">
+            <figcaption><code>orca_paths</code> on a real machine</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/mcp-plugin-types.png" alt="orca_plugin_types capability catalog output" loading="lazy">
+            <figcaption><code>orca_plugin_types</code> capability catalog</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/orca-live-check.png" alt="OrcaSlicer log showing a plugin installed by orca-plugin-mcp being discovered and loaded" loading="lazy">
+            <figcaption>OrcaSlicer 2.5.3 discovering a plugin installed by this MCP</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/supports-3d.png" alt="Isometric view of tree supports under a model, sliced for a FlashForge AD5X" loading="lazy">
+            <figcaption>Tree supports from a real AD5X G-code, 30 layers</figcaption>
+          </figure>
+        </div>
+        <figure class="wide">
+          <img src="assets/supports-layer.png" alt="Single G-code layer with tree supports in cyan and model walls in orange" loading="lazy">
+          <figcaption>A single support layer (z = 18.25 mm): supports in cyan, model walls in orange.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section alt" id="quickstart">
+      <div class="wrap">
+        <p class="section-eyebrow">Quick start</p>
+        <h2>Connect it in one minute</h2>
+        <div class="cols">
+          <div>
+            <h3>1. Install</h3>
+            <pre class="snippet"><code>git clone https://github.com/ildargiv/orca-plugin-mcp.git
+cd orca-plugin-mcp
+node server.mjs</code></pre>
+            <h3>2. Add it to OpenCode</h3>
+            <pre class="snippet"><code>{
+  "mcp": {
+    "orca-plugin": {
+      "type": "local",
+      "command": ["node", "C:\\path\\to\\orca-plugin-mcp\\server.mjs"],
+      "enabled": true
+    }
+  }
+}</code></pre>
+          </div>
+          <div>
+            <h3>3. Ask your agent</h3>
+            <pre class="snippet"><code>"List my OrcaSlicer plugins and
+which ones are disabled."
+
+"Validate this .py plugin
+before I install it."
+
+"Create a post-processing plugin
+that timestamps G-code."</code></pre>
+            <h3>4. Keep going</h3>
+            <p class="muted-text">The agent can install, enable, disable, scaffold and clean up plugins, and remember decisions between sessions with <code>orca_memory</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap narrow">
+        <p class="section-eyebrow">FAQ</p>
+        <h2>Questions agents and humans ask</h2>
+        <details open>
+          <summary>What is orca-plugin-mcp?</summary>
+          <p>An MCP server that lets AI agents manage OrcaSlicer 2.5+ plugins: list, inspect, install, enable/disable, uninstall, validate, scaffold and search.</p>
+        </details>
+        <details>
+          <summary>Does it slice 3D models?</summary>
+          <p>No. It manages plugins. Slicing stays in OrcaSlicer (GUI or CLI).</p>
+        </details>
+        <details>
+          <summary>Which OrcaSlicer versions are supported?</summary>
+          <p>OrcaSlicer 2.5 and newer, because the plugin system was introduced in 2.5.</p>
+        </details>
+        <details>
+          <summary>Which AI agents can use it?</summary>
+          <p>Any MCP client: OpenCode, Claude Desktop/Code, Cursor, Cline, Windsurf, ChatGPT/Codex through an MCP bridge, and custom agents.</p>
+        </details>
+        <details>
+          <summary>Does it work without a 3D printer?</summary>
+          <p>Yes. It only needs OrcaSlicer's folders and profiles; printing is done elsewhere.</p>
+        </details>
+        <details>
+          <summary>Which printers does it support?</summary>
+          <p>It is printer-agnostic. It was tested live with a FlashForge AD5X, and any OrcaSlicer-supported printer works the same.</p>
+        </details>
+        <details>
+          <summary>Where does it store data?</summary>
+          <p>Only in OrcaSlicer's own data directory and, for memory, <code>~/.orca-plugin-mcp/memory.json</code>. No cloud storage.</p>
+        </details>
+        <details>
+          <summary>Is it free?</summary>
+          <p>Yes, MIT licensed, with zero npm dependencies.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div>
+        <p class="brand-foot">orca-plugin-mcp</p>
+        <p class="muted-text">Agentic 3D printing for OrcaSlicer, over MCP.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/ildargiv/orca-plugin-mcp" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/ildargiv/orca-plugin-mcp#readme" target="_blank" rel="noopener">Documentation</a>
+        <a href="https://cloud.orcaslicer.com/app/plugins/plugin-hub" target="_blank" rel="noopener">Plugin hub</a>
+        <a href="llms.txt">llms.txt</a>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>MIT © 2026 ildargiv</span>
+      <span>Not affiliated with OrcaSlicer or FlashForge.</span>
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.getElementById("navToggle");
+    const nav = document.getElementById("nav");
+    toggle?.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+    nav?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => nav.classList.remove("open")));
+
+    const copyBtn = document.getElementById("copyBtn");
+    copyBtn?.addEventListener("click", async () => {
+      const text = document.getElementById("installCmd").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "Copied";
+        setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
+      } catch {
+        copyBtn.textContent = "Select and copy";
+      }
+    });
+  </script>
+</body>
+</html>

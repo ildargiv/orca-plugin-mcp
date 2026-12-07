@@ -1,0 +1,40 @@
+# orca-plugin-mcp
+
+> MCP server for OrcaSlicer 2.5+ plugins: list, inspect, install, enable/disable, uninstall, validate, scaffold and search plugins from any AI agent. Zero dependencies, Node.js 18+, MIT.
+
+## What it does
+
+An AI agent connects over MCP (stdio JSON-RPC) and manages the OrcaSlicer plugin system: it reads installed plugins under `{data_dir}/orca_plugins`, parses `.py` (PEP 723) and `.whl` manifests, writes `.install_state.json`, toggles plugins or single capabilities, validates code with OrcaSlicer's bundled Python (AST), generates new plugin skeletons and searches the Orca Cloud plugin hub.
+
+## Tools
+
+- `orca_paths`: OrcaSlicer data directory, plugin roots, detected installations, memory status.
+- `orca_plugin_types`: catalog of capability types (script, pages, slicing-pipeline, printer-connection, resource-texture, resource-printer-asset).
+- `orca_plugins_list`: installed plugins with version, author, enabled state and capability flags.
+- `orca_plugins_info`: manifest, install state, permissions and static capability discovery.
+- `orca_plugins_install`: install a `.py` or `.whl` package and write its sidecar.
+- `orca_plugins_enable`: enable or disable a plugin or one capability.
+- `orca_plugins_uninstall`: delete an installed plugin (requires `confirm: true`).
+- `orca_plugins_validate`: inspect a plugin file without installing it.
+- `orca_plugins_scaffold`: generate and validate a new plugin skeleton.
+- `orca_plugins_search`: search the Orca Cloud plugin hub (bearer token).
+- `orca_memory`: local opt-out memory (facts, defaults, event log).
+
+## Requirements
+
+- Node.js 18 or newer.
+- OrcaSlicer 2.5 or newer.
+- Any MCP-capable client (OpenCode, Claude Desktop/Code, Cursor, Cline, Windsurf, ChatGPT/Codex via an MCP bridge).
+
+## Links
+
+- GitHub: https://github.com/ildargiv/orca-plugin-mcp
+- Website: https://ildargiv.github.io/orca-plugin-mcp/
+- OrcaSlicer plugin hub: https://cloud.orcaslicer.com/app/plugins/plugin-hub
+- OrcaSlicer plugin docs: https://www.orcaslicer.com/wiki/plugins/plugins_getting_started.html
+
+## Notes
+
+- Printer-agnostic; developed and verified live with a FlashForge AD5X on OrcaSlicer 2.5.3.
+- The Orca Cloud catalog requires an Orca Cloud bearer token.
+- Memory lives in `~/.orca-plugin-mcp/memory.json` and can be disabled with `ORCA_PLUGIN_MCP_NO_MEMORY=1`.
