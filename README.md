@@ -74,6 +74,14 @@ It is printer-agnostic: it works with any OrcaSlicer-supported printer. It was d
 
 *A fine honeycomb height-map applied to `Snow_Grenade.3mf` from the user's model folder and sliced: 418 layers, 35.7 MB of G-code.*
 
+![Relief showcase in OrcaSlicer](assets/orca-relief-showcase.png)
+
+*One smooth reference dome next to four height-map reliefs (waves, knurl, honeycomb, voronoi) generated as a single STL and sliced for the AD5X.*
+
+![Relief showcase G-code preview](assets/orca-relief-preview.png)
+
+*The same relief plate in OrcaSlicer's G-code preview - the texture is real toolpath geometry, not a render.*
+
 ## Requirements
 
 - Node.js 18 or newer.
