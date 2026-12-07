@@ -12,7 +12,7 @@ operations in `lib/operations.mjs`.
 
 ```bash
 node --check server.mjs
-npm test        # node --test test/mcp.test.mjs test/server.test.mjs
+npm test        # node --test test/mcp.test.mjs test/memory.test.mjs test/server.test.mjs
 ```
 
 Always run `npm test` before committing. The end-to-end test spawns the real
@@ -103,6 +103,7 @@ quarantine state.
 
 ## Roadmap
 
-- Optional memory tool (`orca_memory`) with a local JSON store.
+- Done: `orca_memory` (`lib/memory.mjs`) - lock-safe, atomic, opt-out JSON store.
 - Detect the installed OrcaSlicer version for the capability catalog.
 - Cloud search needs a real token to verify the response shape end to end.
+- Verify against a live OrcaSlicer install: data dir creation and plugin discovery.
