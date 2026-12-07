@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { parsePythonManifest, parseTomlSubset, inspectPythonSource, discoverCapabilities } from "../lib/manifest.mjs";
+import { safeFileName } from "../lib/paths.mjs";
 import { readWheelManifest } from "../lib/wheel.mjs";
 import {
   installPlugin,
@@ -125,6 +126,64 @@ test("parsePythonManifest reads a PEP 723 block", () => {
 test("parsePythonManifest reports a missing block", () => {
   const m = parsePythonManifest("print('hi')\n");
   assert.match(m.error, /No PEP 723/);
+});
+
+test("parsePythonManifest tolerates a UTF-8 BOM but flags it", () => {
+  const m = parsePythonManifest("\uFEFF" + SAMPLE_PLUGIN);
+  assert.equal(m.error, null);
+  assert.equal(m.bom, true);
+  assert.equal(m.name, "Sample Plugin");
+});
+
+test("safeFileName escapes separators and Windows device names", () => {
+  assert.equal(safeFileName("a/b:c.py"), "a_b_c.py");
+  assert.equal(safeFileName("CON.py"), "_CON.py");
+  assert.equal(safeFileName("normal-1.0.0.whl"), "normal-1.0.0.whl");
+});
+
+test("the _subscribed cloud folder is not listed as a local plugin", (t) => {
+  const data = tempDir(t);
+  withDataDir(t, data);
+  const cloud = path.join(data, "orca_plugins", "_subscribed", "user1", "uuid1");
+  fs.mkdirSync(cloud, { recursive: true });
+  fs.writeFileSync(path.join(cloud, "CloudPlugin.py"), SAMPLE_PLUGIN);
+  const listed = listPlugins({});
+  assert.equal(listed.count, 1);
+  assert.equal(listed.plugins[0].source, "cloud");
+  assert.equal(listed.plugins[0].name, "Sample Plugin");
+});
+
+test("texture capabilities are reported by the capability catalog", (t) => {
+  const data = tempDir(t);
+  withDataDir(t, data);
+  const texturePlugin = `# /// script
+# [tool.orcaslicer.plugin]
+# name = "Texture Pack"
+# version = "1.0.0"
+# ///
+import orca
+
+
+class WoodTexture(orca.resource_texture.ResourceTexturePluginCapabilityBase):
+    def get_name(self):
+        return "Wood Texture"
+
+    def get_texture_dir(self):
+        return "textures"
+
+
+@orca.plugin
+class TexturePack(orca.base):
+    def register_capabilities(self):
+        orca.register_capability(WoodTexture)
+`;
+  const src = path.join(data, "TexturePack.py");
+  fs.writeFileSync(src, texturePlugin);
+  installPlugin({ file: src });
+  const catalog = pluginTypesCatalog();
+  const texture = catalog.types.find((x) => x.type === "resource-texture");
+  assert.equal(texture.installedPlugins.length, 1);
+  assert.equal(texture.installedPlugins[0].capability, "Wood Texture");
 });
 
 test("discoverCapabilities finds registered capability and its name", () => {

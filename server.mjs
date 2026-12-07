@@ -7,7 +7,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TOOLS, HANDLERS } from "./lib/tools.mjs";
 
-const PROTOCOL_VERSION = "2024-11-05";
+const SUPPORTED_PROTOCOLS = ["2024-11-05", "2025-03-26", "2025-06-18"];
+const LATEST_PROTOCOL = SUPPORTED_PROTOCOLS[SUPPORTED_PROTOCOLS.length - 1];
 const SERVER_NAME = "orca-plugin-mcp";
 
 function readVersion() {
@@ -37,10 +38,16 @@ function textResult(value, { isError = false } = {}) {
 async function handleRequest(msg) {
   const { id, method, params } = msg;
   if (method === "initialize") {
+    const requested = params?.protocolVersion;
     return {
-      protocolVersion: params?.protocolVersion && typeof params.protocolVersion === "string" ? PROTOCOL_VERSION : PROTOCOL_VERSION,
+      protocolVersion: SUPPORTED_PROTOCOLS.includes(requested) ? requested : LATEST_PROTOCOL,
       capabilities: { tools: {} },
       serverInfo: { name: SERVER_NAME, version: VERSION },
+      instructions:
+        "OrcaSlicer plugin manager. Start with orca_paths to locate plugin folders, " +
+        "orca_plugin_types to see what plugins can do in this OrcaSlicer version, and " +
+        "orca_plugins_list to see what is installed. Destructive actions require confirm: true. " +
+        "Memory is local at ~/.orca-plugin-mcp (disable with ORCA_PLUGIN_MCP_NO_MEMORY=1).",
     };
   }
   if (method === "ping") return {};

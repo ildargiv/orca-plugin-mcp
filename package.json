@@ -16,6 +16,7 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test test/mcp.test.mjs test/memory.test.mjs test/server.test.mjs",
+    "prepublishOnly": "npm test",
     "check": "node --check server.mjs"
   },
   "engines": {

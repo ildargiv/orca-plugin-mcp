@@ -126,3 +126,24 @@ test("memory can be disabled completely", async (t) => {
   assert.equal(result.disabled, true);
   assert.equal(fs.existsSync(memoryFile()), false);
 });
+
+test("a corrupt memory file is backed up instead of lost", (t) => {
+  const home = tempDir(t);
+  withMemoryHome(t, home);
+  fs.writeFileSync(memoryFile(), "{ this is not json");
+  const status = memoryStatus();
+  assert.equal(status.factCount, 0);
+  assert.ok(status.lastRepair);
+  assert.ok(fs.existsSync(status.lastRepair.backup));
+});
+
+test("import can only replace memory with confirm", async (t) => {
+  const home = tempDir(t);
+  withMemoryHome(t, home);
+  await memoryLearn({ key: "keep", value: 1 });
+  const backup = path.join(home, "backup.json");
+  memoryExport({ file: backup });
+  await assert.rejects(memoryImport({ file: backup, merge: false }), /confirm/);
+  const replaced = await memoryImport({ file: backup, merge: false, confirm: true });
+  assert.equal(replaced.merged, false);
+});
