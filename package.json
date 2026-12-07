@@ -15,7 +15,7 @@
   ],
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test/mcp.test.mjs test/server.test.mjs",
+    "test": "node --test test/mcp.test.mjs test/memory.test.mjs test/server.test.mjs",
     "check": "node --check server.mjs"
   },
   "engines": {

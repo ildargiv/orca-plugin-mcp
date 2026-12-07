@@ -61,7 +61,8 @@ Restart the client and ask: *"Which OrcaSlicer plugins do I have installed?"*
 
 | Tool | Purpose |
 | --- | --- |
-| `orca_paths` | Show the OrcaSlicer data directory, plugin roots, detected installations and active overrides. |
+| `orca_paths` | Show the OrcaSlicer data directory, plugin roots, detected installations, memory status and active overrides. |
+| `orca_plugin_types` | Catalog of plugin capability types (script, pages, slicing-pipeline, printer-connection, resource-texture, resource-printer-asset) with docs links and installed providers. |
 | `orca_plugins_list` | List installed plugins (local and cloud-subscribed) with version, author, enabled state and per-capability flags. |
 | `orca_plugins_info` | Full manifest, install state, permissions and static capability discovery for one plugin. |
 | `orca_plugins_install` | Install a `.py` or `.whl` package into `orca_plugins/`, write `.install_state.json`, optionally enable it. |
@@ -70,6 +71,7 @@ Restart the client and ask: *"Which OrcaSlicer plugins do I have installed?"*
 | `orca_plugins_validate` | Inspect a file without installing: metadata, registration structure, optional Python syntax check. |
 | `orca_plugins_scaffold` | Generate a new plugin skeleton (`script`, `pages` or `post-processing`) and validate it. |
 | `orca_plugins_search` | Search the Orca Cloud plugin hub (needs an Orca Cloud bearer token). |
+| `orca_memory` | Local opt-out memory: status, get, set, learn, search, forget, export, import. |
 
 ## Example prompts
 
@@ -104,6 +106,19 @@ Default data directory:
 | `ORCA_PLUGINS_DIR` | Override the plugin root directly. |
 | `ORCA_API_TOKEN` | Orca Cloud bearer token for `orca_plugins_search`. |
 | `ORCA_API_URL` | Override the Orca Cloud API base URL (default `https://api.orcaslicer.com`). |
+| `ORCA_PLUGIN_MCP_HOME` | Where `orca_memory` stores its JSON (default `~/.orca-plugin-mcp`). |
+| `ORCA_PLUGIN_MCP_NO_MEMORY` | Set to `1` to disable memory writes completely. |
+
+## Memory
+
+`orca_memory` keeps a small, human-readable profile at `~/.orca-plugin-mcp/memory.json`:
+
+- **defaults** - your own named defaults (for example `defaults.dataDir`);
+- **facts** - key/value notes with tags and a source, merged on repeated `learn` calls;
+- **events** - automatic log of installs, enables/disables, uninstalls and scaffolds (capped at 200);
+- **stats** - how many memory writes happened.
+
+Writes are lock-protected and atomic, a corrupt file is backed up instead of being lost, and nothing leaves the machine. Use `export`/`import` to move the profile, `search` to recall, `forget` to prune, and `ORCA_PLUGIN_MCP_NO_MEMORY=1` to opt out.
 
 ## Plugin package formats
 

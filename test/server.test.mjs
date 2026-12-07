@@ -40,7 +40,7 @@ class E2EPlugin(orca.base):
 function startServer(dataDir) {
   const child = spawn(process.execPath, [path.join(projectRoot, "server.mjs")], {
     cwd: projectRoot,
-    env: { ...process.env, ORCA_DATA_DIR: dataDir },
+    env: { ...process.env, ORCA_DATA_DIR: dataDir, ORCA_PLUGIN_MCP_HOME: path.join(dataDir, "memory-home") },
     stdio: ["pipe", "pipe", "pipe"],
   });
   let buffer = "";
@@ -107,10 +107,11 @@ test("full MCP session exercises every tool", async (t) => {
   assert.deepEqual(init.capabilities, { tools: {} });
 
   const tools = (await server.request("tools/list")).tools;
-  assert.equal(tools.length, 10);
+  assert.equal(tools.length, 11);
   assert.deepEqual(
     tools.map((x) => x.name).sort(),
     [
+      "orca_memory",
       "orca_paths",
       "orca_plugin_types",
       "orca_plugins_enable",
@@ -176,6 +177,21 @@ test("full MCP session exercises every tool", async (t) => {
   assert.equal(search.isError, false);
   assert.equal(search.parsed.ok, false);
   assert.equal(search.parsed.needsToken, true);
+
+  const remembered = await server.callTool("orca_memory", {
+    action: "learn",
+    key: "e2e.fact",
+    value: "hello",
+    tags: ["e2e"],
+  });
+  assert.equal(remembered.isError, false);
+  assert.equal(remembered.parsed.ok, true);
+
+  const memoryStatus = await server.callTool("orca_memory", { action: "status" });
+  assert.equal(memoryStatus.parsed.factCount, 1);
+
+  const memorySearch = await server.callTool("orca_memory", { action: "search", query: "hello" });
+  assert.equal(memorySearch.parsed.facts.length, 1);
 
   const removed = await server.callTool("orca_plugins_uninstall", { plugin: "E2E Sample", confirm: true });
   assert.equal(removed.parsed.removed, true);
