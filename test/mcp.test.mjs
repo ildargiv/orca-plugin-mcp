@@ -1,0 +1,234 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+import { parsePythonManifest, parseTomlSubset, inspectPythonSource, discoverCapabilities } from "../lib/manifest.mjs";
+import { readWheelManifest } from "../lib/wheel.mjs";
+import {
+  installPlugin,
+  listPlugins,
+  pluginInfo,
+  scaffoldPlugin,
+  setPluginEnabled,
+  uninstallPlugin,
+  validatePluginFile,
+} from "../lib/operations.mjs";
+
+const SAMPLE_PLUGIN = `# /// script
+# requires-python = ">=3.12"
+# dependencies = ["requests==2.32.3", "humanize"]
+#
+# [tool.orcaslicer.plugin]
+# name = "Sample Plugin"
+# description = "Appends a note to exported G-code."
+# author = "Test Author"
+# version = "1.2.3"
+# ///
+import orca
+
+
+class NoteCapability(orca.slicing.SlicingPipelineCapabilityBase):
+    def get_name(self):
+        return "G-code Note"
+
+    def execute(self, ctx):
+        return orca.ExecutionResult.success()
+
+
+@orca.plugin
+class SamplePlugin(orca.base):
+    def register_capabilities(self):
+        orca.register_capability(NoteCapability)
+`;
+
+function tempDir(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "orca-plugin-mcp-test-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+function withDataDir(t, dir) {
+  const prev = process.env.ORCA_DATA_DIR;
+  process.env.ORCA_DATA_DIR = dir;
+  t.after(() => {
+    if (prev === undefined) delete process.env.ORCA_DATA_DIR;
+    else process.env.ORCA_DATA_DIR = prev;
+  });
+}
+
+function makeZip(entries) {
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  for (const [name, content] of Object.entries(entries)) {
+    const data = Buffer.from(content);
+    const nameBuf = Buffer.from(name);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(0, 8);
+    local.writeUInt32LE(0, 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(nameBuf.length, 26);
+    chunks.push(local, nameBuf, data);
+    const cd = Buffer.alloc(46);
+    cd.writeUInt32LE(0x02014b50, 0);
+    cd.writeUInt16LE(20, 4);
+    cd.writeUInt16LE(20, 6);
+    cd.writeUInt16LE(0, 10);
+    cd.writeUInt32LE(0, 16);
+    cd.writeUInt32LE(data.length, 20);
+    cd.writeUInt32LE(data.length, 24);
+    cd.writeUInt16LE(nameBuf.length, 28);
+    cd.writeUInt32LE(offset, 42);
+    central.push(cd, nameBuf);
+    offset += local.length + nameBuf.length + data.length;
+  }
+  const cdBuf = Buffer.concat(central);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(Object.keys(entries).length, 8);
+  eocd.writeUInt16LE(Object.keys(entries).length, 10);
+  eocd.writeUInt32LE(cdBuf.length, 12);
+  eocd.writeUInt32LE(offset, 16);
+  return Buffer.concat([...chunks, cdBuf, eocd]);
+}
+
+test("parseTomlSubset reads dependencies and plugin identity", () => {
+  const toml = parseTomlSubset(`
+requires-python = ">=3.12"
+dependencies = ["a>=1", "b"]
+
+[tool.orcaslicer.plugin]
+name = "X"
+version = "0.1.0"
+`);
+  assert.deepEqual(toml.dependencies, ["a>=1", "b"]);
+  assert.equal(toml["requires-python"], ">=3.12");
+  assert.equal(toml.tool.orcaslicer.plugin.name, "X");
+});
+
+test("parsePythonManifest reads a PEP 723 block", () => {
+  const m = parsePythonManifest(SAMPLE_PLUGIN, "sample.py");
+  assert.equal(m.error, null);
+  assert.equal(m.name, "Sample Plugin");
+  assert.equal(m.version, "1.2.3");
+  assert.equal(m.author, "Test Author");
+  assert.deepEqual(m.dependencies, ["requests==2.32.3", "humanize"]);
+  assert.equal(m.requiresPython, ">=3.12");
+});
+
+test("parsePythonManifest reports a missing block", () => {
+  const m = parsePythonManifest("print('hi')\n");
+  assert.match(m.error, /No PEP 723/);
+});
+
+test("discoverCapabilities finds registered capability and its name", () => {
+  const caps = discoverCapabilities(SAMPLE_PLUGIN);
+  assert.equal(caps.length, 1);
+  assert.equal(caps[0].className, "NoteCapability");
+  assert.equal(caps[0].name, "G-code Note");
+  assert.equal(caps[0].capabilityType, "slicing");
+});
+
+test("inspectPythonSource flags a missing @orca.plugin class", () => {
+  const r = inspectPythonSource("import orca\n");
+  assert.ok(r.problems.some((p) => /No `@orca\.plugin`/.test(p)));
+});
+
+test("readWheelManifest parses a wheel", (t) => {
+  const dir = tempDir(t);
+  const wheel = path.join(dir, "demo-1.0.0-py3-none-any.whl");
+  fs.writeFileSync(
+    wheel,
+    makeZip({
+      "demo/__init__.py": "",
+      "demo-1.0.0.dist-info/METADATA":
+        "Metadata-Version: 2.1\nName: demo\nVersion: 1.0.0\nSummary: A demo plugin\nAuthor: Someone\nRequires-Python: >=3.12\nRequires-Dist: requests>=2\n\nBody text\n",
+      "demo-1.0.0.dist-info/WHEEL": "Wheel-Version: 1.0\nTag: py3-none-any\n",
+      "demo-1.0.0.dist-info/RECORD": "",
+      "demo-1.0.0.dist-info/top_level.txt": "demo\n",
+    })
+  );
+  const m = readWheelManifest(wheel);
+  assert.equal(m.error, null);
+  assert.equal(m.name, "demo");
+  assert.equal(m.version, "1.0.0");
+  assert.equal(m.description, "A demo plugin");
+  assert.equal(m.author, "Someone");
+  assert.deepEqual(m.dependencies, ["requests>=2"]);
+  assert.equal(m.importName, "demo");
+  assert.deepEqual(m.tags, ["py3-none-any"]);
+});
+
+test("install, list, toggle, inspect and uninstall a .py plugin", (t) => {
+  const data = tempDir(t);
+  withDataDir(t, data);
+  const src = path.join(data, "SamplePlugin.py");
+  fs.writeFileSync(src, SAMPLE_PLUGIN);
+
+  const installed = installPlugin({ file: src, enable: true });
+  assert.equal(installed.installed, true);
+  assert.ok(fs.existsSync(path.join(data, "orca_plugins", "SamplePlugin.py", "SamplePlugin.py")));
+  assert.ok(fs.existsSync(path.join(data, "orca_plugins", "SamplePlugin.py", ".install_state.json")));
+
+  const listed = listPlugins({});
+  assert.equal(listed.count, 1);
+  assert.equal(listed.plugins[0].name, "Sample Plugin");
+  assert.equal(listed.plugins[0].enabled, true);
+
+  const disabled = setPluginEnabled({ plugin: "Sample Plugin", enabled: false });
+  assert.equal(disabled.enabled, false);
+
+  const info = pluginInfo("SamplePlugin");
+  assert.equal(info.enabled, false);
+  assert.equal(info.installStateStatus, "readable");
+  assert.ok(info.staticCapabilities.length === 1);
+
+  const removed = uninstallPlugin({ plugin: "Sample Plugin", confirm: true });
+  assert.equal(removed.removed, true);
+  assert.equal(listPlugins({}).count, 0);
+});
+
+test("install refuses to overwrite without force", (t) => {
+  const data = tempDir(t);
+  withDataDir(t, data);
+  const src = path.join(data, "SamplePlugin.py");
+  fs.writeFileSync(src, SAMPLE_PLUGIN);
+  installPlugin({ file: src });
+  assert.throws(() => installPlugin({ file: src }), /already installed/);
+  const again = installPlugin({ file: src, force: true });
+  assert.equal(again.installed, true);
+});
+
+test("uninstall requires confirm", (t) => {
+  const data = tempDir(t);
+  withDataDir(t, data);
+  const src = path.join(data, "SamplePlugin.py");
+  fs.writeFileSync(src, SAMPLE_PLUGIN);
+  installPlugin({ file: src });
+  assert.throws(() => uninstallPlugin({ plugin: "Sample Plugin" }), /confirm/);
+});
+
+test("validatePluginFile accepts a good plugin", (t) => {
+  const dir = tempDir(t);
+  const file = path.join(dir, "SamplePlugin.py");
+  fs.writeFileSync(file, SAMPLE_PLUGIN);
+  const r = validatePluginFile({ file, syntaxCheck: false });
+  assert.equal(r.ok, true);
+  assert.equal(r.manifest.name, "Sample Plugin");
+});
+
+test("scaffoldPlugin creates and validates a plugin", (t) => {
+  const dir = tempDir(t);
+  const r = scaffoldPlugin({ dir, name: "Hello Tools", description: "Test scaffold", author: "Me" });
+  assert.ok(fs.existsSync(r.created));
+  const source = fs.readFileSync(r.created, "utf8");
+  assert.match(source, /@orca\.plugin/);
+  assert.match(source, /register_capability/);
+  const v = validatePluginFile({ file: r.created, syntaxCheck: false });
+  assert.equal(v.ok, true, JSON.stringify(v.problems));
+});

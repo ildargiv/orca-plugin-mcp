@@ -1,0 +1,49 @@
+{
+  "name": "orca-plugin-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for OrcaSlicer 2.5+ plugins: list, inspect, install, enable/disable, uninstall, validate, scaffold and search plugins from any MCP-capable agent.",
+  "type": "module",
+  "bin": {
+    "orca-plugin-mcp": "server.mjs"
+  },
+  "main": "server.mjs",
+  "files": [
+    "server.mjs",
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/mcp.test.mjs",
+    "check": "node --check server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "orcaslicer",
+    "orca-slicer",
+    "orca-cloud",
+    "3d-printing",
+    "3d-printer",
+    "slicer",
+    "plugins",
+    "plugin-manager",
+    "flashforge",
+    "ad5x",
+    "gcode",
+    "ai-agent",
+    "llm",
+    "claude",
+    "chatgpt",
+    "cursor",
+    "opencode",
+    "automation"
+  ],
+  "author": "ildargiv",
+  "license": "MIT"
+}
