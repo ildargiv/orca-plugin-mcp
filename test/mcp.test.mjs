@@ -10,6 +10,7 @@ import {
   installPlugin,
   listPlugins,
   pluginInfo,
+  pluginTypesCatalog,
   scaffoldPlugin,
   setPluginEnabled,
   uninstallPlugin,
@@ -131,7 +132,7 @@ test("discoverCapabilities finds registered capability and its name", () => {
   assert.equal(caps.length, 1);
   assert.equal(caps[0].className, "NoteCapability");
   assert.equal(caps[0].name, "G-code Note");
-  assert.equal(caps[0].capabilityType, "slicing");
+  assert.equal(caps[0].capabilityType, "slicing-pipeline");
 });
 
 test("inspectPythonSource flags a missing @orca.plugin class", () => {
@@ -187,6 +188,13 @@ test("install, list, toggle, inspect and uninstall a .py plugin", (t) => {
   assert.equal(info.enabled, false);
   assert.equal(info.installStateStatus, "readable");
   assert.ok(info.staticCapabilities.length === 1);
+
+  const catalog = pluginTypesCatalog();
+  const slicing = catalog.types.find((t) => t.type === "slicing-pipeline");
+  assert.ok(slicing);
+  assert.equal(slicing.installedPlugins.length, 1);
+  assert.equal(slicing.installedPlugins[0].capability, "G-code Note");
+  assert.ok(catalog.types.some((t) => t.type === "resource-texture"));
 
   const removed = uninstallPlugin({ plugin: "Sample Plugin", confirm: true });
   assert.equal(removed.removed, true);

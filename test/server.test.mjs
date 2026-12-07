@@ -107,11 +107,12 @@ test("full MCP session exercises every tool", async (t) => {
   assert.deepEqual(init.capabilities, { tools: {} });
 
   const tools = (await server.request("tools/list")).tools;
-  assert.equal(tools.length, 9);
+  assert.equal(tools.length, 10);
   assert.deepEqual(
     tools.map((x) => x.name).sort(),
     [
       "orca_paths",
+      "orca_plugin_types",
       "orca_plugins_enable",
       "orca_plugins_info",
       "orca_plugins_install",
@@ -143,6 +144,11 @@ test("full MCP session exercises every tool", async (t) => {
   const listed = await server.callTool("orca_plugins_list", {});
   assert.equal(listed.parsed.count, 1);
   assert.equal(listed.parsed.plugins[0].name, "E2E Sample");
+
+  const types = await server.callTool("orca_plugin_types");
+  assert.equal(types.isError, false);
+  const scriptType = types.parsed.types.find((x) => x.type === "script");
+  assert.equal(scriptType.installedPlugins[0].pluginName, "E2E Sample");
 
   const info = await server.callTool("orca_plugins_info", { plugin: "E2E Sample" });
   assert.equal(info.isError, false);
