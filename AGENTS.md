@@ -117,6 +117,30 @@ quarantine state.
   ur, id, de, ja, ko, fa, tr, vi. English is authoritative.
 - npm publishing is still pending: the machine has no npm auth (`npm login`).
 
+## Headless slicing with OrcaSlicer CLI (verified)
+
+- `--slice` takes an int: `0` = all plates, `i` = plate i.
+- Useful flags: `--no-check`, `--ensure-on-bed`, `--outputdir`,
+  `--load-settings "machine.json;process.json"`, `--load-filaments filament.json`.
+- Bambu/Orca 3MF projects can carry settings Orca 2.5 rejects (for example
+  `raft_first_layer_expansion: -1`): override them in the process JSON.
+- When a 3MF container is rejected, extract the mesh: a 3MF is a ZIP, meshes
+  live in `3D/Objects/*.model` and are referenced from `3D/3dmodel.model` by
+  `<component p:path=... p:objectid=...>`. Apply the 12-value 3MF transform
+  (row-vector 4x3) and write a binary STL.
+- Flash Studio's Flashforge profiles are Orca-compatible; flatten `inherits`
+  before passing them to the CLI.
+- Verified command shape:
+
+  ```
+  orca-slicer.exe --slice 0 --no-check --ensure-on-bed `
+    --load-settings "machine.json;process.json" `
+    --load-filaments filament.json --outputdir out model.stl
+  ```
+
+- Supports: set `enable_support=1`, `support_type="tree(auto)"`,
+  `support_style="organic"` in the flattened process profile.
+
 ## Roadmap
 
 - Done: `orca_memory` (`lib/memory.mjs`) - lock-safe, atomic, opt-out JSON store.

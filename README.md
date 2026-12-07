@@ -61,6 +61,8 @@ It is printer-agnostic: it works with any OrcaSlicer-supported printer. It was d
 | `orca_paths` on a real machine | `orca_plugin_types` capability catalog |
 | ![live plugin discovery](assets/orca-live-check.png) | ![tree supports](assets/supports-3d.png) |
 | OrcaSlicer 2.5.3 discovering a plugin installed by this MCP | Tree supports from a real AD5X G-code, 30 layers |
+| ![deer supports, layer](assets/supports-deer-layer.png) | ![deer supports, 3D](assets/supports-deer-3d.png) |
+| Real `Deer_V2.3mf` prepared with OrcaSlicer 2.5.3 + AD5X profiles: support layer at z = 80.05 mm | The same job in isometric view: 175 layers of tree supports |
 
 ![tree supports, single layer](assets/supports-layer.png)
 
