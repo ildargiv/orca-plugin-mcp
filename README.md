@@ -66,6 +66,14 @@ It is printer-agnostic: it works with any OrcaSlicer-supported printer. It was d
 
 *The same job in OrcaSlicer's G-code preview, with the generated support structure.*
 
+![Textured domes in OrcaSlicer](assets/orca-textured-domes.png)
+
+*Smooth domes turned into textured surfaces with a height-map pack installed by this MCP (`Surface Lab Textures`: waves, knurl, honeycomb), then sliced for the AD5X.*
+
+![Fine texture on a real model](assets/orca-fine-texture.png)
+
+*A fine honeycomb height-map applied to `Snow_Grenade.3mf` from the user's model folder and sliced: 418 layers, 35.7 MB of G-code.*
+
 ## Requirements
 
 - Node.js 18 or newer.
