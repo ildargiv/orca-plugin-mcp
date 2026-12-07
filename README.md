@@ -73,6 +73,19 @@ Restart the client and ask: *"Which OrcaSlicer plugins do I have installed?"*
 | `orca_plugins_search` | Search the Orca Cloud plugin hub (needs an Orca Cloud bearer token). |
 | `orca_memory` | Local opt-out memory: status, get, set, learn, search, forget, export, import. |
 
+## Screenshots
+
+| | |
+|---|---|
+| ![orca_paths output](assets/mcp-paths.png) | ![capability catalog](assets/mcp-plugin-types.png) |
+| `orca_paths` on a real machine | `orca_plugin_types` capability catalog |
+| ![live plugin discovery](assets/orca-live-check.png) | ![tree supports](assets/supports-3d.png) |
+| OrcaSlicer 2.5.3 discovering a plugin installed by this MCP | Tree supports from a real AD5X G-code, 30 layers |
+
+![tree supports, single layer](assets/supports-layer.png)
+
+*A single support layer (z = 18.25 mm) from `t-tree.gcode`: supports in cyan, model walls in orange.*
+
 ## Example prompts
 
 - "List my OrcaSlicer plugins and tell me which ones are disabled."
