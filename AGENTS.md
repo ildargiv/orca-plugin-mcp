@@ -115,6 +115,8 @@ quarantine state.
   Open Graph/Twitter meta in `docs/index.html`.
 - README translations: `README.<lang>.md` for ru, zh, es, hi, ar, fr, bn, pt,
   ur, id, de, ja, ko, fa, tr, vi. English is authoritative.
+- The landing page has a client-side language switcher (`docs/i18n.js`) for the
+  hero and navigation in 17 languages; it links each language's localized README.
 - npm publishing is still pending: the machine has no npm auth (`npm login`).
 
 ## Headless slicing with OrcaSlicer CLI (verified)

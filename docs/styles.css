@@ -263,3 +263,18 @@ details p { margin: 10px 0 2px; color: var(--muted); font-size: 15.5px; }
   .install { max-width: 100%; }
   .terminal pre { font-size: 12px; }
 }
+
+/* language switcher */
+.lang select {
+  background: var(--panel); color: var(--text); border: 1px solid var(--border);
+  border-radius: 999px; padding: 6px 12px; font-size: 13px; font-family: var(--sans);
+  cursor: pointer; max-width: 160px;
+}
+.lang select:hover, .lang select:focus { border-color: var(--cyan); outline: none; }
+.lang-note { margin-top: 16px; font-size: 14px; color: var(--muted); }
+.lang-note a { color: var(--cyan); }
+[dir="rtl"] pre, [dir="rtl"] code { direction: ltr; text-align: left; }
+
+@media (max-width: 720px) {
+  .lang select { max-width: 128px; padding: 5px 8px; font-size: 12px; }
+}

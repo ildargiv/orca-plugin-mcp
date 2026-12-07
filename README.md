@@ -59,8 +59,12 @@ It is printer-agnostic: it works with any OrcaSlicer-supported printer. It was d
 |---|---|
 | ![orca_paths output](assets/mcp-paths.png) | ![capability catalog](assets/mcp-plugin-types.png) |
 | `orca_paths` on a real machine | `orca_plugin_types` capability catalog |
-| ![live plugin discovery](assets/orca-live-check.png) | ![OrcaSlicer preview of a real model with tree supports](assets/orca-preview-deer.png) |
-| OrcaSlicer 2.5.3 discovering a plugin installed by this MCP | A real `Deer_V2.3mf` sliced for the AD5X with tree supports, opened in OrcaSlicer's G-code preview |
+| ![live plugin discovery](assets/orca-live-check.png) | ![OrcaSlicer Prepare view of a real deer model](assets/orca-prepare-deer.png) |
+| OrcaSlicer 2.5.3 discovering a plugin installed by this MCP | A real `Deer_V2.3mf` prepared for the AD5X in OrcaSlicer |
+
+![OrcaSlicer G-code preview](assets/orca-preview-deer.png)
+
+*The same job in OrcaSlicer's G-code preview, with the generated support structure.*
 
 ## Requirements
 

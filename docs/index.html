@@ -91,13 +91,34 @@
         <span>orca-plugin-mcp</span>
       </a>
       <nav class="nav" id="nav" aria-label="Main navigation">
-        <a href="#features">Features</a>
-        <a href="#tools">Tools</a>
-        <a href="#screenshots">Screenshots</a>
-        <a href="#quickstart">Quick start</a>
-        <a href="#faq">FAQ</a>
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#tools" data-i18n="nav_tools">Tools</a>
+        <a href="#screenshots" data-i18n="nav_screenshots">Screenshots</a>
+        <a href="#quickstart" data-i18n="nav_quickstart">Quick start</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
         <a class="nav-gh" href="https://github.com/ildargiv/orca-plugin-mcp" target="_blank" rel="noopener">GitHub ↗</a>
       </nav>
+      <div class="lang">
+        <select id="langSelect" aria-label="Language">
+          <option value="en">English</option>
+          <option value="ru">Русский</option>
+          <option value="zh">中文</option>
+          <option value="es">Español</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+          <option value="bn">বাংলা</option>
+          <option value="pt">Português</option>
+          <option value="ur">اردو</option>
+          <option value="id">Bahasa Indonesia</option>
+          <option value="de">Deutsch</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="fa">فارسی</option>
+          <option value="tr">Türkçe</option>
+          <option value="vi">Tiếng Việt</option>
+        </select>
+      </div>
       <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="nav">☰</button>
     </div>
   </header>
@@ -107,9 +128,9 @@
       <div class="wrap hero-inner">
         <div class="hero-copy">
           <p class="eyebrow"><span class="dot"></span> MCP server · OrcaSlicer 2.5+ · 3D printing</p>
-          <h1>Agentic 3D printing,<br><span class="grad">powered by MCP.</span></h1>
-          <p class="lead">
-            <strong>orca-plugin-mcp</strong> gives AI agents control of the OrcaSlicer plugin system:
+          <h1><span data-i18n="h1a">Agentic 3D printing,</span><br><span class="grad" data-i18n="h1b">powered by MCP.</span></h1>
+          <p class="lead" data-i18n="lead">
+            orca-plugin-mcp gives AI agents control of the OrcaSlicer plugin system:
             list, inspect, install, enable, disable, validate and scaffold plugins from
             Claude, ChatGPT/Codex, Cursor, OpenCode, Cline or any MCP-capable agent.
           </p>
@@ -128,6 +149,7 @@
             <li>24 tests</li>
             <li>MIT</li>
           </ul>
+          <p class="lang-note" id="langNote" hidden></p>
         </div>
         <div class="hero-visual">
           <div class="terminal">
@@ -162,7 +184,7 @@
 
     <section class="section" id="features">
       <div class="wrap">
-        <p class="section-eyebrow">Features</p>
+        <p class="section-eyebrow" data-i18n="nav_features">Features</p>
         <h2>Everything an agent needs to work with plugins</h2>
         <p class="section-lead">The whole plugin lifecycle is exposed as typed MCP tools, so an agent can act instead of guessing.</p>
         <div class="grid cards">
@@ -196,7 +218,7 @@
 
     <section class="section alt" id="tools">
       <div class="wrap">
-        <p class="section-eyebrow">Tools</p>
+        <p class="section-eyebrow" data-i18n="nav_tools">Tools</p>
         <h2>Eleven tools, one plugin system</h2>
         <p class="section-lead">Every tool has a typed JSON schema, so agents can chain them safely.</p>
         <div class="table-wrap">
@@ -222,7 +244,7 @@
 
     <section class="section" id="screenshots">
       <div class="wrap">
-        <p class="section-eyebrow">Screenshots</p>
+        <p class="section-eyebrow" data-i18n="nav_screenshots">Screenshots</p>
         <h2>Real output, real OrcaSlicer</h2>
         <p class="section-lead">No mockups: tool output from a real run, a live plugin discovery log, and tree supports sliced for a FlashForge AD5X.</p>
         <div class="gallery">
@@ -248,7 +270,7 @@
 
     <section class="section alt" id="quickstart">
       <div class="wrap">
-        <p class="section-eyebrow">Quick start</p>
+        <p class="section-eyebrow" data-i18n="nav_quickstart">Quick start</p>
         <h2>Connect it in one minute</h2>
         <div class="cols">
           <div>
@@ -286,7 +308,7 @@ that timestamps G-code."</code></pre>
 
     <section class="section" id="faq">
       <div class="wrap narrow">
-        <p class="section-eyebrow">FAQ</p>
+        <p class="section-eyebrow" data-i18n="nav_faq">FAQ</p>
         <h2>Questions agents and humans ask</h2>
         <details open>
           <summary>What is orca-plugin-mcp?</summary>
@@ -343,6 +365,7 @@ that timestamps G-code."</code></pre>
     </div>
   </footer>
 
+  <script src="i18n.js" defer></script>
   <script>
     const toggle = document.getElementById("navToggle");
     const nav = document.getElementById("nav");
