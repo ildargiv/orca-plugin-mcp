@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "updated": "2026-12-07",
+  "entries": [
+    {
+      "id": "plugin-overview",
+      "title": "OrcaSlicer 2.5+ plugin system",
+      "tags": ["plugin", "api", "orca"],
+      "source": "https://github.com/OrcaSlicer/OrcaSlicer/wiki/plugin_system",
+      "text": "Plugins are Python packages loaded into an embedded CPython interpreter. A package class decorated with @orca.plugin must subclass orca.base; its register_capabilities() calls orca.register_capability(Cls) for each capability. Exactly one @orca.plugin class per file is allowed. Local plugins live in {data_dir}/orca_plugins/, cloud subscriptions in {data_dir}/orca_plugins/_subscribed/<user_id>/. On Windows data_dir is %APPDATA%/OrcaSlicer."
+    },
+    {
+      "id": "plugin-capabilities",
+      "title": "Capability types and required methods",
+      "tags": ["plugin", "capability", "api"],
+      "source": "https://www.orcaslicer.com/wiki/developer_reference/plugin_development/plugin_development.html",
+      "text": "Every capability implements get_name(). script: orca.script.ScriptPluginCapabilityBase with execute(). pages: orca.pages.PagesPluginCapabilityBase with get_ui(). slicing-pipeline: orca.slicing.SlicingPipelineCapabilityBase with execute(ctx); ctx.step == orca.slicing.Step.psGCodePostProcess exposes ctx.gcode_path. printer-connection: orca.printer_agent.PrinterAgentBase with agent methods. resource-texture: orca.resource_texture.ResourceTexturePluginCapabilityBase with get_texture_dir(). resource-printer-asset: orca.resource_printer_asset.ResourcePrinterAssetPluginCapabilityBase with get_asset_dir()."
+    },
+    {
+      "id": "plugin-texture-pack",
+      "title": "Texture packs (resource-texture)",
+      "tags": ["plugin", "texture", "surface"],
+      "source": "https://www.orcaslicer.com/wiki/developer_reference/plugin_development/api_reference/resource_texture.html",
+      "text": "A texture pack contributes height-map images. get_texture_dir() returns a directory the host scans non-recursively for .png/.jpg/.jpeg/.bmp (case-insensitive), at most 64 images; the directory must sit inside the plugin's own folder. The result is cached when the capability is materialized, so changes need a reload. The official docs recommend shipping a wheel because a .py install copies only the single entry file and cannot carry sibling images."
+    },
+    {
+      "id": "plugin-package-py",
+      "title": "Python (.py) plugin metadata",
+      "tags": ["plugin", "packaging", "pep723"],
+      "source": "verified against OrcaSlicer 2.5.3",
+      "text": "A .py plugin starts with a PEP 723 block: '# /// script', optional 'requires-python' and 'dependencies', then '[tool.orcaslicer.plugin]' with name, description, author, version, and '# ///'. Orca parses only that TOML subset and ignores unknown keys. A UTF-8 BOM before the block can hide it from Orca's parser, so save without BOM."
+    },
+    {
+      "id": "plugin-package-whl",
+      "title": "Wheel (.whl) plugin rules",
+      "tags": ["plugin", "packaging", "wheel"],
+      "source": "https://www.orcaslicer.com/wiki/developer_reference/plugin_development/plugin_development.html",
+      "text": "A wheel plugin needs exactly one .dist-info directory containing METADATA, WHEEL and RECORD. Name and Version are required; Summary, Author and Requires-Dist map to description, author and dependencies. The entry package is chosen from Import-Name, then a single top_level.txt, then the normalized Name. Platform-specific wheels must match the bundled interpreter's ABI and OS; prefer pure-Python (*-none-any) wheels."
+    },
+    {
+      "id": "plugin-install-layout",
+      "title": "Install layout and .install_state.json",
+      "tags": ["plugin", "install", "state"],
+      "source": "OrcaSlicer source, src/slic3r/plugin/PluginFsUtils.cpp",
+      "text": "Local install path: orca_plugins/<filesystem-safe source filename>/<source filename>. The sidecar .install_state.json stores installed_from (local|cloud), installed_version, plugin_name, optional cloud_uuid, enabled, permissions (fs_read, fs_readwrite, fs_create, fs_delete, network_http, network_socket, process, threading, events, full_access, tools) and capabilities as an array of {name: enabled}. A missing sidecar means enabled=false: Orca never auto-loads a package it did not install. Reinstalling revokes remembered permissions."
+    },
+    {
+      "id": "plugin-audit",
+      "title": "Plugin permissions and the audit hook",
+      "tags": ["plugin", "security", "permissions"],
+      "source": "https://www.orcaslicer.com/wiki/developer_reference/plugin_development/plugin_audit_hook.html",
+      "text": "This is a permission system, not a hardened sandbox. Sensitive filesystem, network, process-spawn and thread-creation events trigger a Yes/No prompt per plugin and most answers are remembered. orca.request_permissions(...) declares needs up front and produces one combined prompt at load. Operations inside data_dir(), resources_dir() and the current G-code folder need no prompt; secrets/cert/conf-like paths are denied outright. Never install plugin code you do not trust."
+    },
+    {
+      "id": "plugin-cloud",
+      "title": "Orca Cloud plugin catalog API",
+      "tags": ["plugin", "cloud", "api"],
+      "source": "OrcaSlicer source + cloud web bundle, verified 401 without token",
+      "text": "API base https://api.orcaslicer.com, auth https://auth.orcaslicer.com, hub https://cloud.orcaslicer.com/app/plugins/plugin-hub. Catalog: GET /api/v1/plugins/explore?limit&offset&sort&search&tags&os&types returning {data, next_offset, total_count}; GET /api/v1/plugins/{id}; GET /api/v1/plugins/mine; GET/POST/DELETE /api/v1/plugins/subscriptions; GET /api/v1/plugins/download. All need a bearer token (401 missing_authorization otherwise)."
+    },
+    {
+      "id": "profile-hierarchy",
+      "title": "Preset hierarchy: machine, process, filament",
+      "tags": ["profiles", "presets", "settings"],
+      "source": "OrcaSlicer docs",
+      "text": "Presets are machine (printer), process (print settings) and filament, often chained through 'inherits'. The effective value is the merged chain (parent first, child overrides). System presets ship in vendor bundles; user presets live in data_dir/user/. OrcaSlicer 2.5 ships vendor data as .opc preset caches under resources/profiles and installs them into data_dir/system. Always flatten or resolve inherits before passing a profile to the CLI, or speeds silently fall back to defaults."
+    },
+    {
+      "id": "cli-slicing",
+      "title": "Headless slicing with the OrcaSlicer CLI",
+      "tags": ["cli", "slicing", "automation"],
+      "source": "verified locally with OrcaSlicer 2.5.3",
+      "text": "orca-slicer.exe --slice <0|i> slices all plates (0) or plate i. Useful flags: --load-settings \"machine.json;process.json\", --load-filaments filament.json, --outputdir DIR, --no-check, --ensure-on-bed, --export-3mf <file>. Output for a 3MF/STL plate is plate_1.gcode (or the chosen 3mf). Bambu/Orca 3MF projects can carry settings the installed Orca rejects (e.g. raft_first_layer_expansion=-1): override them in the process JSON. --export-3mf takes a value; with '1' it wrote a project named '1' into --outputdir."
+    },
+    {
+      "id": "3mf-structure",
+      "title": "3MF project structure and mesh extraction",
+      "tags": ["3mf", "format", "mesh"],
+      "source": "verified locally",
+      "text": "A 3MF is a ZIP. Geometry lives in 3D/3dmodel.model and/or 3D/Objects/*.model; 3dmodel.model references objects through <component p:path=\"/3D/Objects/object_1.model\" p:objectid=\"1\" transform=\"...\"/> and <build><item .../>. Transforms are 12 numbers in row-vector 4x3 order (last three are translation). Bambu Studio projects also embed machine/process/filament settings and may be rejected by older CLIs; extracting the mesh to STL and slicing that is a reliable fallback."
+    },
+    {
+      "id": "support-settings",
+      "title": "Support settings that matter",
+      "tags": ["supports", "settings", "slicing"],
+      "source": "verified locally + OrcaSlicer docs",
+      "text": "Key process keys: enable_support=1, support_type=tree(auto), support_style=organic (or tree_slim/tree_hybrid), support_threshold_angle (30 typical), support_top_z_distance, support_bottom_z_distance, support_object_xy_distance, support_interface_top_layers, support_interface_bottom_layers, support_interface_spacing, tree_support_branch_angle. For easy removal use a larger top Z gap and XY clearance; for PETG 0.28-0.30 mm top gap helps avoid fusing. Keep supports on the build plate only when the model allows it. Always inspect the preview: support material in G-code is tagged ;TYPE:Support and ;TYPE:Support interface."
+    },
+    {
+      "id": "surface-finishing",
+      "title": "Surface finishes: ironing and fuzzy skin",
+      "tags": ["surface", "finish", "ironing", "fuzzy"],
+      "source": "OrcaSlicer settings",
+      "text": "Ironing (ironing_type, ironing_flow, ironing_spacing, ironing_speed) remelts the top surface for a glass-smooth finish. Fuzzy skin (fuzzy_skin = none|external|all, fuzzy_skin_thickness, fuzzy_skin_point_distance) roughens walls for a fabric/matte look and hides layer lines; it increases print time and can weaken thin walls. Texture displacement tools in the Prepare tab apply height-map textures to a model's surface, and texture packs (resource-texture plugins) supply those height maps."
+    },
+    {
+      "id": "multicolor-flush",
+      "title": "Multicolor: tools, prime tower and flushing",
+      "tags": ["multicolor", "ifs", "flush", "prime-tower"],
+      "source": "verified locally on FlashForge AD5X",
+      "text": "The slicer emits tool changes T0..Tn; the printer firmware maps them to spools (on AD5X the IFS slots). A prime tower is effectively mandatory for clean color changes; flush_volumes_matrix controls purge per color pair. On AD5X the IFS must be enabled and slots mapped on the printer screen before printing. A single-object mesh stays one material however many filaments are loaded; multi-color needs a multi-object 3MF or painted faces."
+    },
+    {
+      "id": "gcode-markers",
+      "title": "Useful G-code markers",
+      "tags": ["gcode", "debugging"],
+      "source": "verified locally",
+      "text": "Orca/Flash Studio G-code contains HEADER_BLOCK (generator, layer count, filament data), CONFIG_BLOCK (every resolved setting as '; key = value'), EXECUTABLE_BLOCK, ;LAYER_CHANGE, ;Z:, ;HEIGHT:, ;TYPE: (Outer wall, Inner wall, Sparse infill, Support, Support interface, Brim, ...), T0..Tn tool changes, EXCLUDE_OBJECT_DEFINE and thumbnail metadata. Grepping these is the fastest way to audit what was actually sliced."
+    },
+    {
+      "id": "material-temps",
+      "title": "Material temperature starting points",
+      "tags": ["materials", "temperature"],
+      "source": "FlashForge AD5X filament profiles + common practice",
+      "text": "Typical AD5X/PLA-class starting points: PLA 210/60, PETG 250/80, ABS/ASA 260/100, TPU 225/45 (nozzle/bed °C). Treat these as starting points only: read the actual filament preset in the installed profiles, and prefer a temperature tower. ABS/ASA need an enclosure; PETG tears smooth PEI if squished too hard. Dry filament first: moisture causes stringing and weak parts."
+    },
+    {
+      "id": "filament-drying",
+      "title": "Drying guidelines",
+      "tags": ["materials", "drying", "quality"],
+      "source": "common practice (guideline)",
+      "text": "Guideline: PLA 45-50 °C for 4 h, PETG 65 °C for 4-6 h, ABS/ASA 70 °C for 4 h, TPU 45-50 °C for 6-8 h, PA/PC 70-80 °C for 6-12 h. Dry before calibrating flow or pressure advance, otherwise the numbers are wrong. Store with desiccant."
+    },
+    {
+      "id": "calibration-order",
+      "title": "Calibration order that works",
+      "tags": ["calibration", "quality"],
+      "source": "OrcaSlicer calibration guide + practice",
+      "text": "1) Dry filament and level/clean the bed. 2) Flow ratio (pass 1: coarse, pass 2: fine). 3) Pressure advance / flow dynamics. 4) Temperature tower. 5) Max volumetric speed. 6) Retraction and wipe for stringing. 7) VFA / input shaping for surface artifacts. 8) Re-check flow after changing any of the above. Small changes compound; change one variable at a time."
+    },
+    {
+      "id": "first-layer",
+      "title": "First layer troubleshooting",
+      "tags": ["troubleshooting", "adhesion", "z-offset"],
+      "source": "practice",
+      "text": "If a print lifts: clean the plate (dish soap, then IPA), check Z offset, slow the first layer, add a brim, raise bed temperature slightly, and reduce part cooling on the first layers. Fix Z before temperatures: 0.01-0.02 mm steps. For ABS/ASA add an enclosure and draft shield; for PETG use a release agent on smooth PEI if it sticks too hard."
+    },
+    {
+      "id": "printer-families",
+      "title": "FlashForge printer families and build volumes",
+      "tags": ["printers", "flashforge", "hardware"],
+      "source": "orca-plugin-mcp README / Flash Studio profiles",
+      "text": "AD5X (and Adventurer 5M / 5M Pro / A5): 220x220x220 mm, 0.25/0.4/0.6/0.8 nozzles; AD5X has 4-spool IFS. Creator 5 / 5 Pro: 256^3 with 4 independent hotends. Guider 2s: 280x250x300. Guider 3 Ultra: 300x330x600, 2 hotends. Guider4 / 4 Pro: 300^3, IFS and high-flow hotends. Profiles are Orca-compatible; machine names resolve by family (e.g. 'AD5X', 'AD5X 0.6 nozzle', 'Creator 5')."
+    },
+    {
+      "id": "ad5x-ifs",
+      "title": "AD5X IFS multimaterial specifics",
+      "tags": ["ad5x", "ifs", "multicolor"],
+      "source": "verified locally",
+      "text": "AD5X has a single extruder plus a 4-slot IFS. change_filament_gcode is empty in the profile: the printer firmware performs the swap when it sees T0..T3. Enable IFS and map slots on the printer screen before starting a print; the G-code alone does not load a spool. Slot colors are physical, while the slicer's filament colors are metadata for the preview and flush calculations."
+    },
+    {
+      "id": "plate-and-brim",
+      "title": "Plate layout and brims",
+      "tags": ["slicing", "adhesion", "layout"],
+      "source": "practice",
+      "text": "A brim is part of each part's footprint: with a 5 mm brim and 0 gap a part needs 10 mm extra in each direction. Keep 3-5 mm between brim borders and 3 mm from the plate edge (bed_exclude_area / clips). Tall narrow parts and small contact areas benefit most from a brim; wide flat parts usually do not need one. Rotate parts to reduce overhang before adding supports."
+    },
+    {
+      "id": "orca-resources",
+      "title": "Where to find current OrcaSlicer information",
+      "tags": ["docs", "resources"],
+      "source": "official links",
+      "text": "Release notes and downloads: https://github.com/OrcaSlicer/OrcaSlicer/releases. Plugin system and development: https://github.com/OrcaSlicer/OrcaSlicer/wiki/plugin_system and https://www.orcaslicer.com/wiki/developer_reference/plugin_development/. User wiki: https://orcaslicer.com/wiki/. Plugin hub: https://cloud.orcaslicer.com/app/plugins/plugin-hub. Prefer these over model memory, which may predate the current release."
+    },
+    {
+      "id": "agent-workflow",
+      "title": "Recommended agent workflow for print preparation",
+      "tags": ["workflow", "agent"],
+      "source": "orca-plugin-mcp",
+      "text": "1) Locate the environment (orca_paths). 2) Read the model and know its size/orientation. 3) Choose machine, material and quality from real profiles. 4) Dry filament if in doubt. 5) Decide orientation to minimize supports. 6) Slice with supports/brim only where geometry justifies them. 7) Audit the G-code (support present, tool changes for colors, layout inside the plate, temperatures, truncated tail). 8) Preview in OrcaSlicer before printing. 9) Log the outcome (orca_memory feedback) so the next attempt is better."
+    }
+  ]
+}

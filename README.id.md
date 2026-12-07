@@ -51,7 +51,7 @@ Setelah rilis npm: `npx orca-plugin-mcp`.
 
 | Alat | Tujuan |
 | --- | --- |
-| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info` | Lingkungan, katalog kemampuan, dan detail plugin |
+| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info`, `orca_knowledge` | Lingkungan, katalog kemampuan, dan detail plugin |
 | `orca_plugins_install`, `orca_plugins_enable`, `orca_plugins_uninstall` | Pasang, aktifkan/nonaktifkan, hapus |
 | `orca_plugins_validate`, `orca_plugins_scaffold` | Validasi berkas dan buat plugin baru |
 | `orca_plugins_search` | Cari di katalog Orca Cloud |

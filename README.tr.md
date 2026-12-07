@@ -51,7 +51,7 @@ npm sürümünden sonra: `npx orca-plugin-mcp`.
 
 | Araçlar | Amaç |
 | --- | --- |
-| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info` | Ortam, yetenek kataloğu ve eklenti ayrıntıları |
+| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info`, `orca_knowledge` | Ortam, yetenek kataloğu ve eklenti ayrıntıları |
 | `orca_plugins_install`, `orca_plugins_enable`, `orca_plugins_uninstall` | Yükle, etkinleştir/devre dışı bırak, kaldır |
 | `orca_plugins_validate`, `orca_plugins_scaffold` | Dosyayı doğrula ve yeni eklenti oluştur |
 | `orca_plugins_search` | Orca Cloud kataloğunda ara |

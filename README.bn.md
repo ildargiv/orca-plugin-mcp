@@ -51,7 +51,7 @@ npm রিলিজের পরে: `npx orca-plugin-mcp`।
 
 | টুল | উদ্দেশ্য |
 | --- | --- |
-| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info` | পরিবেশ, সক্ষমতার ক্যাটালগ ও প্লাগইনের তথ্য |
+| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info`, `orca_knowledge` | পরিবেশ, সক্ষমতার ক্যাটালগ ও প্লাগইনের তথ্য |
 | `orca_plugins_install`, `orca_plugins_enable`, `orca_plugins_uninstall` | ইনস্টল, চালু/বন্ধ, আনইনস্টল |
 | `orca_plugins_validate`, `orca_plugins_scaffold` | ফাইল যাচাই ও নতুন প্লাগইন তৈরি |
 | `orca_plugins_search` | Orca Cloud ক্যাটালগ অনুসন্ধান |

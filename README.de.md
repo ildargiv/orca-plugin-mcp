@@ -51,7 +51,7 @@ Nach der npm-Veröffentlichung: `npx orca-plugin-mcp`.
 
 | Werkzeuge | Zweck |
 | --- | --- |
-| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info` | Umgebung, Fähigkeitskatalog und Plugin-Details |
+| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info`, `orca_knowledge` | Umgebung, Fähigkeitskatalog und Plugin-Details |
 | `orca_plugins_install`, `orca_plugins_enable`, `orca_plugins_uninstall` | Installieren, aktivieren/deaktivieren, deinstallieren |
 | `orca_plugins_validate`, `orca_plugins_scaffold` | Datei prüfen und neues Plugin erzeugen |
 | `orca_plugins_search` | Orca-Cloud-Katalog durchsuchen |

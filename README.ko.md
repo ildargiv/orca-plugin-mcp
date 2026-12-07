@@ -51,7 +51,7 @@ npm 출시 후: `npx orca-plugin-mcp`.
 
 | 도구 | 목적 |
 | --- | --- |
-| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info` | 환경, 기능 카탈로그, 플러그인 정보 |
+| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info`, `orca_knowledge` | 환경, 기능 카탈로그, 플러그인 정보 |
 | `orca_plugins_install`, `orca_plugins_enable`, `orca_plugins_uninstall` | 설치, 활성화/비활성화, 제거 |
 | `orca_plugins_validate`, `orca_plugins_scaffold` | 파일 검증과 새 플러그인 생성 |
 | `orca_plugins_search` | Orca Cloud 카탈로그 검색 |

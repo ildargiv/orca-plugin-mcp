@@ -51,7 +51,7 @@ node server.mjs
 
 | الأدوات | الغرض |
 | --- | --- |
-| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info` | البيئة ودليل القدرات وتفاصيل الإضافات |
+| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info`, `orca_knowledge` | البيئة ودليل القدرات وتفاصيل الإضافات |
 | `orca_plugins_install`, `orca_plugins_enable`, `orca_plugins_uninstall` | التثبيت والتمكين/التعطيل والإزالة |
 | `orca_plugins_validate`, `orca_plugins_scaffold` | فحص ملف وإنشاء إضافة جديدة |
 | `orca_plugins_search` | البحث في دليل Orca Cloud |

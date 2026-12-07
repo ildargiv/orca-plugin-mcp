@@ -51,7 +51,7 @@ npm 发布后可用：`npx orca-plugin-mcp`。
 
 | 工具 | 用途 |
 | --- | --- |
-| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info` | 环境、能力目录与插件详情 |
+| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info`, `orca_knowledge` | 环境、能力目录与插件详情 |
 | `orca_plugins_install`, `orca_plugins_enable`, `orca_plugins_uninstall` | 安装、启用/禁用、卸载 |
 | `orca_plugins_validate`, `orca_plugins_scaffold` | 校验文件与创建新插件 |
 | `orca_plugins_search` | 搜索 Orca Cloud 目录 |

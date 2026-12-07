@@ -10,6 +10,7 @@
   "files": [
     "server.mjs",
     "lib",
+    "knowledge",
     "README.md",
     "LICENSE"
   ],

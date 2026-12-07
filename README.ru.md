@@ -51,7 +51,7 @@ node server.mjs
 
 | Инструменты | Назначение |
 | --- | --- |
-| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info` | Окружение, каталог возможностей и сведения о плагинах |
+| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info`, `orca_knowledge` | Окружение, каталог возможностей и сведения о плагинах |
 | `orca_plugins_install`, `orca_plugins_enable`, `orca_plugins_uninstall` | Установка, включение/отключение, удаление |
 | `orca_plugins_validate`, `orca_plugins_scaffold` | Проверка файла и создание нового плагина |
 | `orca_plugins_search` | Поиск в каталоге Orca Cloud |

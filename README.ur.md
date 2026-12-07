@@ -51,7 +51,7 @@ npm ریلیز کے بعد: `npx orca-plugin-mcp`۔
 
 | ٹولز | مقصد |
 | --- | --- |
-| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info` | ماحول، صلاحیتوں کی فہرست اور پلگ ان کی تفصیل |
+| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info`, `orca_knowledge` | ماحول، صلاحیتوں کی فہرست اور پلگ ان کی تفصیل |
 | `orca_plugins_install`, `orca_plugins_enable`, `orca_plugins_uninstall` | تنصیب، فعال/غیر فعال، اَن انسٹال |
 | `orca_plugins_validate`, `orca_plugins_scaffold` | فائل جانچیں اور نیا پلگ ان بنائیں |
 | `orca_plugins_search` | Orca Cloud فہرست میں تلاش |

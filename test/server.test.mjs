@@ -107,10 +107,11 @@ test("full MCP session exercises every tool", async (t) => {
   assert.deepEqual(init.capabilities, { tools: {} });
 
   const tools = (await server.request("tools/list")).tools;
-  assert.equal(tools.length, 11);
+  assert.equal(tools.length, 12);
   assert.deepEqual(
     tools.map((x) => x.name).sort(),
     [
+      "orca_knowledge",
       "orca_memory",
       "orca_paths",
       "orca_plugin_types",
@@ -132,6 +133,10 @@ test("full MCP session exercises every tool", async (t) => {
 
   const empty = await server.callTool("orca_plugins_list");
   assert.equal(empty.parsed.count, 0);
+
+  const knowledge = await server.callTool("orca_knowledge", { topic: "plugin-texture-pack" });
+  assert.equal(knowledge.isError, false);
+  assert.equal(knowledge.parsed.entries[0].id, "plugin-texture-pack");
 
   const validated = await server.callTool("orca_plugins_validate", { file: pluginFile, syntaxCheck: false });
   assert.equal(validated.isError, false);

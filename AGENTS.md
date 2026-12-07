@@ -8,6 +8,10 @@ MCP server (stdio JSON-RPC, zero npm dependencies, Node.js 18+) for managing
 OrcaSlicer 2.5+ plugins. Entry point: `server.mjs`. Tools live in `lib/tools.mjs`,
 operations in `lib/operations.mjs`.
 
+The built-in domain knowledge base is `knowledge/orca-knowledge.json`, served by
+the `orca_knowledge` tool (`lib/knowledge.mjs`). Keep entries source-backed:
+when you verify a new OrcaSlicer fact, add it there and to this file.
+
 ## Commands
 
 ```bash
@@ -144,7 +148,6 @@ quarantine state.
   `support_style="organic"` in the flattened process profile.
 
 ## Roadmap
-
 - Done: `orca_memory` (`lib/memory.mjs`) - lock-safe, atomic, opt-out JSON store.
 - Done: detect the installed OrcaSlicer version from `OrcaSlicer.conf`.
 - Done: AST-based plugin analysis via the bundled Python (`lib/pyast.mjs`).

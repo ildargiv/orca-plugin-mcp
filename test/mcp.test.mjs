@@ -6,6 +6,7 @@ import path from "node:path";
 
 import { parsePythonManifest, parseTomlSubset, inspectPythonSource, discoverCapabilities } from "../lib/manifest.mjs";
 import { safeFileName, detectOrcaVersion, primaryInstallation } from "../lib/paths.mjs";
+import { knowledgeSearch, knowledgeTopics } from "../lib/knowledge.mjs";
 import { readWheelManifest } from "../lib/wheel.mjs";
 import {
   installPlugin,
@@ -343,6 +344,23 @@ test("uninstall refuses a symlinked plugin pointing outside the roots", (t) => {
   }
   assert.throws(() => uninstallPlugin({ plugin: "link", confirm: true }), /outside/);
   assert.ok(fs.existsSync(path.join(outside, "Evil.py")));
+});
+
+test("knowledge base answers exact topics and searches", () => {
+  const topics = knowledgeTopics();
+  assert.ok(topics.count >= 20);
+  assert.ok(topics.topics.some((t) => t.id === "support-settings"));
+
+  const exact = knowledgeSearch({ topic: "support-settings" });
+  assert.equal(exact.count, 1);
+  assert.equal(exact.entries[0].id, "support-settings");
+  assert.match(exact.entries[0].text, /support_top_z_distance/);
+
+  const search = knowledgeSearch({ query: "texture plugin" });
+  assert.ok(search.entries.some((e) => e.id === "plugin-texture-pack"));
+
+  const none = knowledgeSearch({ query: "zzzz-not-a-topic" });
+  assert.equal(none.count, 0);
 });
 
 test("scaffoldPlugin creates and validates a plugin", (t) => {

@@ -51,7 +51,7 @@ node server.mjs
 
 | ابزار | هدف |
 | --- | --- |
-| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info` | محیط، کاتالوگ قابلیت‌ها و جزئیات افزونه |
+| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info`, `orca_knowledge` | محیط، کاتالوگ قابلیت‌ها و جزئیات افزونه |
 | `orca_plugins_install`, `orca_plugins_enable`, `orca_plugins_uninstall` | نصب، فعال/غیرفعال، حذف |
 | `orca_plugins_validate`, `orca_plugins_scaffold` | بررسی فایل و ساخت افزونه جدید |
 | `orca_plugins_search` | جست‌وجو در کاتالوگ Orca Cloud |

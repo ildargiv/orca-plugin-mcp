@@ -133,6 +133,7 @@ Restart the client and ask: *"Which OrcaSlicer plugins do I have installed?"*
 | `orca_plugins_scaffold` | Generate a new plugin skeleton (`script`, `pages` or `post-processing`) and validate it. |
 | `orca_plugins_search` | Search the Orca Cloud plugin hub (needs an Orca Cloud bearer token). |
 | `orca_memory` | Local opt-out memory: status, get, set, learn, search, forget, export, import. |
+| `orca_knowledge` | Built-in OrcaSlicer/3D-printing knowledge base: exact topics and full-text search. |
 
 ## Example prompts
 
@@ -172,8 +173,11 @@ Plugin packages are either a single `.py` file with a PEP 723 metadata block or 
 
 Writes are lock-protected and atomic, a corrupt file is backed up instead of being lost, and nothing leaves the machine. Use `export`/`import` to move the profile, `search` to recall, `forget` to prune, and `ORCA_PLUGIN_MCP_NO_MEMORY=1` to opt out.
 
-## Orca Cloud plugin search
+## Knowledge base
 
+`orca_knowledge` ships a curated, source-based knowledge base about OrcaSlicer and 3D printing: the plugin API and capability types, texture packs, preset hierarchy, headless CLI slicing, 3MF structure, support settings, surface finishes, multicolor/IFS, G-code markers, material temperatures, drying, calibration order, troubleshooting, printer families and a recommended agent workflow. Look up an exact topic id or search full text; the base is read-only and available out of the box, so an agent does not start from zero.
+
+## Orca Cloud plugin search
 `orca_plugins_search` talks to the same catalog as the OrcaSlicer plugin hub (`https://cloud.orcaslicer.com/app/plugins/plugin-hub`). The catalog API requires an Orca Cloud bearer token:
 
 ```bash

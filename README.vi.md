@@ -51,7 +51,7 @@ Sau khi phát hành trên npm: `npx orca-plugin-mcp`.
 
 | Công cụ | Mục đích |
 | --- | --- |
-| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info` | Môi trường, danh mục khả năng và thông tin plugin |
+| `orca_paths`, `orca_plugin_types`, `orca_plugins_list`, `orca_plugins_info`, `orca_knowledge` | Môi trường, danh mục khả năng và thông tin plugin |
 | `orca_plugins_install`, `orca_plugins_enable`, `orca_plugins_uninstall` | Cài, bật/tắt, gỡ |
 | `orca_plugins_validate`, `orca_plugins_scaffold` | Xác thực tệp và tạo plugin mới |
 | `orca_plugins_search` | Tìm kiếm danh mục Orca Cloud |
