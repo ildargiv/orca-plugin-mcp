@@ -22,6 +22,14 @@
   "engines": {
     "node": ">=18"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ildargiv/orca-plugin-mcp.git"
+  },
+  "homepage": "https://github.com/ildargiv/orca-plugin-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/ildargiv/orca-plugin-mcp/issues"
+  },
   "keywords": [
     "mcp",
     "mcp-server",
