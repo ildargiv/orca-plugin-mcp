@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { parsePythonManifest, parseTomlSubset, inspectPythonSource, discoverCapabilities } from "../lib/manifest.mjs";
-import { safeFileName } from "../lib/paths.mjs";
+import { safeFileName, detectOrcaVersion, primaryInstallation } from "../lib/paths.mjs";
 import { readWheelManifest } from "../lib/wheel.mjs";
 import {
   installPlugin,
@@ -141,6 +141,14 @@ test("safeFileName escapes separators and Windows device names", () => {
   assert.equal(safeFileName("normal-1.0.0.whl"), "normal-1.0.0.whl");
 });
 
+test("detectOrcaVersion reads the version field from OrcaSlicer.conf", (t) => {
+  const data = tempDir(t);
+  withDataDir(t, data);
+  fs.writeFileSync(path.join(data, "OrcaSlicer.conf"), '# MD5 checksum ABCDEF\n{\n  "version": "9.9.9",\n  "other": true\n}\n');
+  const found = detectOrcaVersion();
+  assert.equal(found.version, "9.9.9");
+});
+
 test("the _subscribed cloud folder is not listed as a local plugin", (t) => {
   const data = tempDir(t);
   withDataDir(t, data);
@@ -247,6 +255,8 @@ test("install, list, toggle, inspect and uninstall a .py plugin", (t) => {
   assert.equal(info.enabled, false);
   assert.equal(info.installStateStatus, "readable");
   assert.ok(info.staticCapabilities.length === 1);
+  assert.ok(["ast", "regex"].includes(info.analysis));
+  assert.equal(info.staticCapabilities[0].capabilityType, "slicing-pipeline");
 
   const catalog = pluginTypesCatalog();
   const slicing = catalog.types.find((t) => t.type === "slicing-pipeline");
@@ -287,6 +297,52 @@ test("validatePluginFile accepts a good plugin", (t) => {
   const r = validatePluginFile({ file, syntaxCheck: false });
   assert.equal(r.ok, true);
   assert.equal(r.manifest.name, "Sample Plugin");
+});
+
+test("AST analysis finds a plugin class behind a comment", (t) => {
+  if (!primaryInstallation()?.python) return t.skip("no bundled OrcaSlicer Python");
+  const dir = tempDir(t);
+  const file = path.join(dir, "Commented.py");
+  fs.writeFileSync(file, `# /// script
+# [tool.orcaslicer.plugin]
+# name = "Commented"
+# version = "1.0.0"
+# ///
+import orca
+
+
+class Cap(orca.script.ScriptPluginCapabilityBase):
+    def get_name(self):
+        return "Cap"
+
+    def execute(self):
+        return orca.ExecutionResult.success()
+
+
+@orca.plugin
+# the package class
+class Commented(orca.base):
+    def register_capabilities(self):
+        orca.register_capability(Cap)
+`);
+  const r = validatePluginFile({ file, syntaxCheck: true });
+  assert.equal(r.analysis, "ast");
+  assert.equal(r.ok, true, JSON.stringify(r.problems));
+});
+
+test("uninstall refuses a symlinked plugin pointing outside the roots", (t) => {
+  const data = tempDir(t);
+  const outside = tempDir(t);
+  withDataDir(t, data);
+  fs.mkdirSync(path.join(data, "orca_plugins"), { recursive: true });
+  fs.writeFileSync(path.join(outside, "Evil.py"), SAMPLE_PLUGIN);
+  try {
+    fs.symlinkSync(outside, path.join(data, "orca_plugins", "link"), process.platform === "win32" ? "junction" : "dir");
+  } catch {
+    return t.skip("cannot create symlinks on this system");
+  }
+  assert.throws(() => uninstallPlugin({ plugin: "link", confirm: true }), /outside/);
+  assert.ok(fs.existsSync(path.join(outside, "Evil.py")));
 });
 
 test("scaffoldPlugin creates and validates a plugin", (t) => {

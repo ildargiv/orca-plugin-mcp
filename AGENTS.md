@@ -109,6 +109,7 @@ quarantine state.
 ## Roadmap
 
 - Done: `orca_memory` (`lib/memory.mjs`) - lock-safe, atomic, opt-out JSON store.
-- Detect the installed OrcaSlicer version for the capability catalog.
+- Done: detect the installed OrcaSlicer version from `OrcaSlicer.conf`.
+- Done: AST-based plugin analysis via the bundled Python (`lib/pyast.mjs`).
 - Cloud search needs a real token to verify the response shape end to end.
 - Done: verified against a live OrcaSlicer install (discovery, auto-load, uninstall).

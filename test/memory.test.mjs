@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
   memoryEnabled,
@@ -135,6 +136,36 @@ test("a corrupt memory file is backed up instead of lost", (t) => {
   assert.equal(status.factCount, 0);
   assert.ok(status.lastRepair);
   assert.ok(fs.existsSync(status.lastRepair.backup));
+});
+
+test("fact size limits are enforced", async (t) => {
+  const home = tempDir(t);
+  withMemoryHome(t, home);
+  await assert.rejects(memoryLearn({ key: "x".repeat(201), value: 1 }), /too long/);
+  await assert.rejects(memoryLearn({ key: "big", value: "x".repeat(70 * 1024) }), /too large/);
+});
+
+test("concurrent processes do not lose facts", async (t) => {
+  const home = tempDir(t);
+  withMemoryHome(t, home);
+  const { execFile } = await import("node:child_process");
+  const { pathToFileURL } = await import("node:url");
+  const moduleUrl = pathToFileURL(
+    path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "lib", "memory.mjs")
+  ).href;
+  const run = (key) =>
+    new Promise((resolve, reject) => {
+      const script = `import { memoryLearn } from ${JSON.stringify(moduleUrl)}; await memoryLearn({ key: ${JSON.stringify(key)}, value: ${JSON.stringify(key)} });`;
+      execFile(
+        process.execPath,
+        ["--input-type=module", "-e", script],
+        { env: { ...process.env, ORCA_PLUGIN_MCP_HOME: home } },
+        (err, stdout, stderr) => (err ? reject(new Error(stderr || err.message)) : resolve())
+      );
+    });
+  await Promise.all(["a", "b", "c", "d"].map(run));
+  const facts = memoryGet({ section: "facts" });
+  assert.deepEqual(Object.keys(facts).sort(), ["a", "b", "c", "d"]);
 });
 
 test("import can only replace memory with confirm", async (t) => {

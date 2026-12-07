@@ -68,7 +68,7 @@ Restart the client and ask: *"Which OrcaSlicer plugins do I have installed?"*
 | `orca_plugins_install` | Install a `.py` or `.whl` package into `orca_plugins/`, write `.install_state.json`, optionally enable it. |
 | `orca_plugins_enable` | Enable/disable a whole plugin or a single capability. |
 | `orca_plugins_uninstall` | Delete an installed plugin (requires `confirm: true`). |
-| `orca_plugins_validate` | Inspect a file without installing: metadata, registration structure, optional Python syntax check. |
+| `orca_plugins_validate` | Inspect a file without installing: metadata, registration structure (AST via bundled Python, regex fallback), optional syntax check. |
 | `orca_plugins_scaffold` | Generate a new plugin skeleton (`script`, `pages` or `post-processing`) and validate it. |
 | `orca_plugins_search` | Search the Orca Cloud plugin hub (needs an Orca Cloud bearer token). |
 | `orca_memory` | Local opt-out memory: status, get, set, learn, search, forget, export, import. |
