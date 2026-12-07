@@ -60,10 +60,6 @@ It is printer-agnostic: it works with any OrcaSlicer-supported printer. It was d
 | ![live plugin discovery](assets/orca-live-check.png) | ![OrcaSlicer Prepare view of a real deer model](assets/orca-prepare-deer.png) |
 | OrcaSlicer 2.5.3 discovering a plugin installed by this MCP | A real `Deer_V2.3mf` prepared for the AD5X in OrcaSlicer |
 
-![OrcaSlicer G-code preview](assets/orca-preview-deer.png)
-
-*The same job in OrcaSlicer's G-code preview, with the generated support structure.*
-
 ![Textured domes in OrcaSlicer](assets/orca-textured-domes.png)
 
 *Smooth domes turned into textured surfaces with a height-map pack installed by this MCP (`Surface Lab Textures`: waves, knurl, honeycomb), then sliced for the AD5X.*
