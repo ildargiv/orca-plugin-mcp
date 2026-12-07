@@ -106,6 +106,17 @@ quarantine state.
 - Flash Studio is FlashForge's OrcaSlicer fork (`Orca-Flashforge.dll`); it has
   no plugin hub. OrcaSlicer itself supports FlashForge printers (AD5X included).
 
+## Distribution
+
+- GitHub: `https://github.com/ildargiv/orca-plugin-mcp` (public, topics set).
+- Website (GitHub Pages from `/docs`): `https://ildargiv.github.io/orca-plugin-mcp/`.
+- SEO/AI discovery assets: `docs/robots.txt` (AI crawlers allowed),
+  `docs/sitemap.xml`, `docs/llms.txt`, JSON-LD (SoftwareApplication + FAQPage),
+  Open Graph/Twitter meta in `docs/index.html`.
+- README translations: `README.<lang>.md` for ru, zh, es, hi, ar, fr, bn, pt,
+  ur, id, de, ja, ko, fa, tr, vi. English is authoritative.
+- npm publishing is still pending: the machine has no npm auth (`npm login`).
+
 ## Roadmap
 
 - Done: `orca_memory` (`lib/memory.mjs`) - lock-safe, atomic, opt-out JSON store.
