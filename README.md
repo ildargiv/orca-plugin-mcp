@@ -57,8 +57,6 @@ It is printer-agnostic: it works with any OrcaSlicer-supported printer. It was d
 
 | | |
 |---|---|
-| ![orca_paths output](assets/mcp-paths.png) | ![capability catalog](assets/mcp-plugin-types.png) |
-| `orca_paths` on a real machine | `orca_plugin_types` capability catalog |
 | ![live plugin discovery](assets/orca-live-check.png) | ![OrcaSlicer Prepare view of a real deer model](assets/orca-prepare-deer.png) |
 | OrcaSlicer 2.5.3 discovering a plugin installed by this MCP | A real `Deer_V2.3mf` prepared for the AD5X in OrcaSlicer |
 
@@ -73,6 +71,18 @@ It is printer-agnostic: it works with any OrcaSlicer-supported printer. It was d
 ![Fine texture on a real model](assets/orca-fine-texture.png)
 
 *A fine honeycomb height-map applied to `Snow_Grenade.3mf` from the user's model folder and sliced: 418 layers, 35.7 MB of G-code.*
+
+![Textured real models in OrcaSlicer](assets/orca-real-models-prepare.png)
+
+*A Voronoi-textured Modern Tree and a honeycomb-textured Christmas Dog from the user's model folder, prepared for the AD5X.*
+
+![Modern Tree G-code preview](assets/orca-tree-voronoi-preview.png)
+
+*The Voronoi texture on the Modern Tree in the G-code preview - real toolpaths, not a render.*
+
+![Christmas Dog G-code preview](assets/orca-dog-honeycomb-preview.png)
+
+*The honeycomb texture on the Christmas Dog in the G-code preview, sliced with tree supports.*
 
 ![Relief showcase in OrcaSlicer](assets/orca-relief-showcase.png)
 
