@@ -45,6 +45,11 @@ server over stdio, so it covers protocol wiring, not just handlers.
 `~/Library/Application Support/OrcaSlicer`, Linux
 `${XDG_CONFIG_HOME:-~/.config}/OrcaSlicer`.
 
+Verified live on Windows with OrcaSlicer 2.5.3: the data directory is created at
+`%APPDATA%\OrcaSlicer`, and a plugin installed by this MCP (PEP 723 `.py` plus
+`.install_state.json`) is discovered, auto-loaded on startup and registers its
+capability (`Discovered plugin ... Found 1 plugin manifests ... SUCCESS`).
+
 ### Package formats
 
 - `.py`: PEP 723 block `# /// script` … `# ///` with root keys
@@ -106,4 +111,4 @@ quarantine state.
 - Done: `orca_memory` (`lib/memory.mjs`) - lock-safe, atomic, opt-out JSON store.
 - Detect the installed OrcaSlicer version for the capability catalog.
 - Cloud search needs a real token to verify the response shape end to end.
-- Verify against a live OrcaSlicer install: data dir creation and plugin discovery.
+- Done: verified against a live OrcaSlicer install (discovery, auto-load, uninstall).
